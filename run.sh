@@ -2,18 +2,25 @@
 set -e
 
 REPO="hdsharma7104-png/DevLet"
-TMP_BIN=$(mktemp "$PREFIX/tmp/devlettool.XXXXXX")
-trap 'rm -f "$TMP_BIN"' EXIT
-
-# Filename on GitHub
 ASSET="DevLetTool"
-RAW_URL="https://raw.githubusercontent.com/${REPO}/main/${ASSET}"
+TMP_DIR="$PREFIX/tmp"
+TMP_BIN="$TMP_DIR/devlettool_$(date +%s)"
 
-echo "⬇️ Downloading $ASSET..."
-curl -fsSL "$RAW_URL" -o "$TMP_BIN"
+# 1. Setup storage
+if [ ! -d "/sdcard/Download/@DEVLET_TOOL" ]; then
+    mkdir -p "/sdcard/Download/@DEVLET_TOOL" 2>/dev/null || true
+fi
 
-echo "🔧 Making it executable..."
+# 2. Download the binary
+echo "⬇️ Downloading DevLet Tool..."
+curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/${ASSET}" -o "$TMP_BIN"
+
+# 3. Make it executable and run
 chmod +x "$TMP_BIN"
+echo "🚀 Launching..."
 
-echo "🚀 Running..."
+# 4. Run it
 "$TMP_BIN" "$@"
+
+# 5. Clean up
+rm -f "$TMP_BIN"
