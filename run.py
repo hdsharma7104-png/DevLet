@@ -1,39 +1,28 @@
 #!/data/data/com.termux/files/usr/bin/python3
 import os
 import sys
-import subprocess
 import urllib.request
 import tempfile
 
-def main():
-    REPO = "hdsharma7104-png/DevLet"
-    ASSET = "DevLetTool"
-    URL = f"https://raw.githubusercontent.com/{REPO}/main/{ASSET}"
-    
-    print("⬇️ Downloading DevLet Tool...")
-    
-    # Create a temp file
-    fd, tmp_bin = tempfile.mkstemp(prefix="devlettool_", dir=os.environ.get("PREFIX", "/tmp") + "/tmp")
-    os.close(fd)
-    
-    try:
-        # Download the binary
-        urllib.request.urlretrieve(URL, tmp_bin)
-        
-        # Make it executable
-        os.chmod(tmp_bin, 0o755)
-        
-        print("🚀 Launching...")
-        
-        # Run the tool
-        result = subprocess.run([tmp_bin] + sys.argv[1:])
-        
-    except Exception as e:
-        print(f"❌ Error: {e}")
-    finally:
-        # Clean up the file after it closes
-        if os.path.exists(tmp_bin):
-            os.remove(tmp_bin)
+REPO = "hdsharma7104-png/DevLet"
+ASSET = "DevLetTool"
+URL = f"https://raw.githubusercontent.com/{REPO}/main/{ASSET}"
 
-if __name__ == "__main__":
-    main()
+# 1. Download
+print("⬇️ Downloading DevLet Tool...")
+fd, tmp_bin = tempfile.mkstemp(prefix="devlettool_", dir="/data/data/com.termux/files/usr/tmp")
+os.close(fd)
+
+urllib.request.urlretrieve(URL, tmp_bin)
+os.chmod(tmp_bin, 0o755)
+
+# 2. Setup Storage Folder
+if not os.path.exists("/sdcard/Download/@DEVLET_TOOL"):
+    try:
+        os.makedirs("/sdcard/Download/@DEVLET_TOOL")
+    except:
+        pass
+
+# 3. Execute (Replaces Python process entirely)
+print("🚀 Launching...")
+os.execv(tmp_bin, [tmp_bin] + sys.argv[1:])
